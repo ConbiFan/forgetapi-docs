@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ゲーム仕様 - 忘却森 Wiki</title>
+<link rel="stylesheet" href="wiki.css">
+</head>
+<body>
+
+<header>
+    <div class="brand">忘却森 <span>WIKI</span></div>
+    <nav>
+        <a href="index.html">ホーム</a>
+        <a href="game.html" aria-current="page">ゲーム仕様</a>
+        <a href="mod.html">Modの作り方</a>
+        <a href="api.html">API一覧</a>
+        <a href="server.html">サーバーの作り方</a>
+    </nav>
+</header>
+
+<main class="docpage">
+    <div class="page-head">
+        <h1>ゲーム仕様</h1>
+    </div>
+
+    <div class="doc">
+        <section id="world">
+            <h2>世界</h2>
+            <p>夜の森。全体は 200 × 200 の地面で、霧が濃く、遠くは見えない。木には当たり判定があるので、ぶつかると止まる。</p>
+            <table>
+                <tbody>
+                    <tr><td>MAP_SIZE</td><td>200 × 200</td></tr>
+                    <tr><td>BOUNDARY_WARN</td><td>中心から 85 で「これ以上先には進めない...」と警告</td></tr>
+                    <tr><td>BOUNDARY_LIMIT</td><td>中心から 95 で、それ以上は進めない</td></tr>
+                    <tr><td>霧</td><td>濃い霧（FogExp2）。遠くは黒く消える</td></tr>
+                </tbody>
+            </table>
+            <p>歩く速さは <code>WALK_SPEED</code>、走ると <code>RUN_SPEED</code>。走ると音と揺れで見つかりやすい。</p>
+        </section>
+
+        <section id="goal">
+            <h2>目的と進行</h2>
+            <p>森に散らばった <b>鍵 5 つ</b> と <b>日記 3 つ</b> を集める。両方そろったら出口から脱出でき、ゲームクリア。</p>
+            <ul>
+                <li>HUD に「鍵: 0 / 5」「日記: 0 / 3」と、今やることが出る。</li>
+                <li>日記を拾うと文章が開く。集めた日記はセーブに残る。</li>
+                <li>鍵を 5 つ集めても日記が足りなければ、出口で足りないと言われる。</li>
+                <li>クリア画面に、集めた数が出る。</li>
+            </ul>
+        </section>
+
+        <section id="controls">
+            <h2>操作</h2>
+            <table>
+                <tbody>
+                    <tr><td>W A S D</td><td>移動</td></tr>
+                    <tr><td>Shift</td><td>走る</td></tr>
+                    <tr><td>マウス</td><td>視点。クリックでポインタを固定する</td></tr>
+                    <tr><td>F</td><td>懐中電灯の ON / OFF</td></tr>
+                    <tr><td>ESC</td><td>ポーズ（再開 / セーブ / タイトルに戻る）</td></tr>
+                    <tr><td>T または /</td><td>コマンド入力欄を開く</td></tr>
+                    <tr><td>F8</td><td>Mod の画面を初期状態に戻す</td></tr>
+                    <tr><td>M</td><td>マルチプレイの画面（server-client Mod が有効なとき）</td></tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section id="enemy">
+            <h2>森の何か</h2>
+            <p>森の中を徘徊する敵がいる。近づくと気づかれ、追われる。攻撃されると体力が減り、無くなるとゲームオーバー。</p>
+            <ul>
+                <li>懐中電灯を点けていると、遠くからでも見つかりやすい。消すと見つかりにくい。</li>
+                <li>一定時間離れると見失う。見失っても、しばらく探し回る。</li>
+                <li>走ると見つかりやすい。歩いて距離を取る。</li>
+            </ul>
+        </section>
+
+        <section id="save">
+            <h2>セーブと設定</h2>
+            <p>セーブは 3 スロット。ポーズメニューの「セーブ」で、書き込むスロットを選ぶ。</p>
+            <table>
+                <tbody>
+                    <tr><td>saves/save1.json 〜 save3.json</td><td>手動セーブ（3 スロット）</td></tr>
+                    <tr><td>saves/autosave.json</td><td>オートセーブ専用の 1 ファイル</td></tr>
+                    <tr><td>config/settings.json</td><td>音量とオートセーブの設定</td></tr>
+                    <tr><td>config/mods.json</td><td>Mod の有効 / 無効</td></tr>
+                </tbody>
+            </table>
+            <h3>オートセーブ</h3>
+            <p>鍵や日記を拾ったときなどに自動で保存する。設定画面で「有効にする」を外すと止まる。設定画面の「オートセーブを削除」で、たまったオートセーブのファイルを消せる。手動セーブは消えない。</p>
+            <h3>設定</h3>
+            <ul>
+                <li>マスター音量 / BGM 音量 / SE 音量</li>
+                <li>オートセーブの ON / OFF と削除</li>
+            </ul>
+        </section>
+
+        <section id="achievements">
+            <h2>実績</h2>
+            <table>
+                <tbody>
+                    <tr><td>first_key</td><td>最初の鍵</td></tr>
+                    <tr><td>all_keys</td><td>全ての鍵を集めた</td></tr>
+                    <tr><td>first_diary</td><td>最初の日記</td></tr>
+                    <tr><td>all_diaries</td><td>全ての日記を発見した</td></tr>
+                    <tr><td>clear</td><td>忘却森から脱出</td></tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section id="mods">
+            <h2>Mod</h2>
+            <p>Mod は <code>mods/</code> に置き、<code>mods/mod.txt</code> を <code>enable=true</code> にすると読み込まれる。配布版は <code>enable=false</code> なので、そのままでは動かない。</p>
+            <ul>
+                <li>フォルダを置く方法と、<code>.fm</code>（ZIP）を 1 つ置く方法がある。</li>
+                <li><code>.fm</code> は起動時に <code>mods/.extracted/&lt;名前&gt;/</code> に展開される。</li>
+                <li>読み込んだ Mod はタイトル画面の「Mod」で確認できる。</li>
+            </ul>
+            <p>作り方は <a href="mod.html">Modの作り方</a>、使える関数は <a href="api.html">API一覧</a> を見て。</p>
+        </section>
+
+        <section id="multiplayer">
+            <h2>マルチプレイ</h2>
+            <p>専用サーバーに参加すると、同じ森にいるほかの人の姿が見える。チャットもできる。参加には <code>server-client</code> Mod が要る。</p>
+            <ul>
+                <li>タイトル画面の「マルチプレイ」ボタンで画面が開く。</li>
+                <li>アドレスを <code>IP:ポート</code> か <code>ドメイン:ポート</code> で書いて「接続する」。つながるとゲームがそのまま始まる。
+                <li>一度つないだサーバーは「保存したサーバー」に残る。次からは「接続」を押すだけ。</li>
+                <li>接続先・人数・プレイヤー・チャットはマルチプレイ画面の「概要」に並ぶ。ゲーム中は表示しない。</li>
+                <li>ゲームを始めたまま接続したときは、走っているゲームをそのまま続ける。</li>
+            </ul>
+            <p>サーバーの立て方は <a href="server.html">サーバーの作り方</a>。</p>
+        </section>
+
+        <section id="commands">
+            <h2>コマンド</h2>
+            <p>ゲーム中に <span class="kbd">T</span> か <span class="kbd">/</span> を押すと、下に入力欄が出る。Mod が足したコマンドをここから実行する。もう一度 ESC で閉じる。</p>
+            <pre>/connect 127.0.0.1:25565
+/say hello
+/mp</pre>
+        </section>
+
+        <section id="files">
+            <h2>ファイルの場所</h2>
+            <p>ゲームのフォルダの中はこうなっている。</p>
+            <pre>忘却森/
+  ForgetForest.exe       ゲーム本体
+  mods/                  Mod 置き場
+    mod.txt              読み込みスイッチ（enable=true / false）
+    &.fm                 展開して読み込む Mod
+  saves/                 セーブデータ
+  config/                設定・Mod 状態・実績
+  resources/             ゲームの中身</pre>
+        </section>
+    </div>
+</main>
+
+<footer>
+    <div>忘却森 Wiki — ゲーム仕様</div>
+</footer>
+
+</body>
+</html>

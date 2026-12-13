@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>サーバーの作り方 - 忘却森 Wiki</title>
+<link rel="stylesheet" href="wiki.css">
+</head>
+<body>
+
+<header>
+    <div class="brand">忘却森 <span>WIKI</span></div>
+    <nav>
+        <a href="index.html">ホーム</a>
+        <a href="game.html">ゲーム仕様</a>
+        <a href="mod.html">Modの作り方</a>
+        <a href="api.html">API一覧</a>
+        <a href="server.html" aria-current="page">サーバーの作り方</a>
+    </nav>
+</header>
+
+<main class="docpage">
+    <div class="page-head">
+        <h1>サーバーの作り方</h1>
+    </div>
+
+    <div class="doc">
+        <section id="start">
+            <h2>起動</h2>
+            <p>exe を実行する。Node.js は要らない。ソースから動かすこともできる。</p>
+            <pre>ForgetForestServer.exe
+
+# ソースから
+node server/index.js --port 25565</pre>
+            <p>起動すると、待ち受けのアドレスとポートが出る。止めるときは Ctrl+C。</p>
+        </section>
+
+        <section id="first-run">
+            <h2>初回だけ設定ファイルを作る</h2>
+            <p>exe を初めて実行したときだけ、exe と同じ場所に <code>server-config.json</code> を作る。2 回目からは作らない。手で書き換えた設定はそのまま読む。</p>
+            <pre>server-config.json  （初回に自動で作られる）</pre>
+            <table>
+                <tbody>
+                    <tr><td>port</td><td>待ち受けるポート。既定 25565</td></tr>
+                    <tr><td>host</td><td>待ち受けるアドレス。既定 0.0.0.0（LAN と外から受ける）</td></tr>
+                    <tr><td>maxPlayers</td><td>同時に参加できる人数。既定 32、最大 128</td></tr>
+                    <tr><td>motd</td><td>参加した人に出すあいさつ。最大 120 文字</td></tr>
+                    <tr><td>maxMessageBytes</td><td>1 通の上限。既定 4096</td></tr>
+                    <tr><td>chatCooldownMs</td><td>チャットの間隔。既定 1200ms</td></tr>
+                    <tr><td>statePerSecond</td><td>位置の送信回数。既定 20/秒</td></tr>
+                    <tr><td>idleTimeoutMs</td><td>無通信で切るまで。既定 45000ms</td></tr>
+                </tbody>
+            </table>
+            <h3>作り直す</h3>
+            <p>設定を作り直したいときは <code>--configure</code> を付けて起動する。対話で聞かれるので、そのまま答える。ファイルを消して起動してもよい。</p>
+            <pre>ForgetForestServer.exe --configure</pre>
+            <div class="note">初回以降は勝手に書き換えない。人が書いた値を守るため。</div>
+        </section>
+
+        <section id="publish">
+            <h2>外に公開する</h2>
+            <p>exe はそのまま配ってよい。インストール不要、絶対パス不要、Node.js 不要。動かした人ごとに自分の <code>server-config.json</code> ができる。</p>
+            <ul>
+                <li>同じ PC で遊ぶなら <code>127.0.0.1:25565</code>。別の PC から参加するならホストの LAN アドレスを使う。</li>
+                <li>インターネットに出すなら、ルーターでポートを開け、公開 IP かドメインを配る。</li>
+                <li>通信は <code>ws://</code>（暗号化なし）。必要なら TLS の中継を前に置いて <code>wss://</code> にする。</li>
+            </ul>
+            <h3>公開前に見る点</h3>
+            <ul>
+                <li>パスワードは無い。アドレスを知っている人は入れる。人数上限とサーバー Mod で制御する。</li>
+                <li>ソケット数は <code>max(64, maxPlayers × 4)</code> で頭打ち。1 通 4KB、チャット間隔、45 秒の無通信で切る。</li>
+                <li>HTTP の <code>/health</code> と <code>/</code> は、人数などの公開情報だけを返す。</li>
+                <li>サーバー Mod はサーバーと同じプロセスで全部動ける。読んでいない Mod は入れない。</li>
+                <li>サーバーの画面には参加者の IP が出る。画面は人に見せない。</li>
+            </ul>
+        </section>
+
+        <section id="join">
+            <h2>参加する</h2>
+            <p>ゲーム側は <code>server-client</code> Mod を使う。タイトル画面の「マルチプレイ」を押し、アドレスを入れて「接続する」。つながるとゲームがそのまま始まる。あとから「ゲーム開始」を押す必要はない。</p>
+            <pre>127.0.0.1:25565             同じ PC
+forest.example.com:25565    ドメイン
+127.0.0.1                   ポートを省くと 25565</pre>
+            <p>一度つないだサーバーは一覧に残る。次からは「接続」を押すだけで入れる。「削除」で一覧から消せる。コマンドでも同じことができる。</p>
+            <pre>/connect 127.0.0.1:25565
+/servers
+/say hello
+/players
+/mp</pre>
+        </section>
+
+        <section id="protocol">
+            <h2>プロトコル</h2>
+            <p>WebSocket の上で JSON を 1 通ずつやり取りする。テキストだけ。</p>
+            <table>
+                <tbody>
+                    <tr><td>hello</td><td>client → server: name, version</td></tr>
+                    <tr><td>welcome</td><td>server → client: motd, players, mods, you</td></tr>
+                    <tr><td>state</td><td>client → server: x, y, z, yaw（20/秒まで）</td></tr>
+                    <tr><td>chat</td><td>client → server: text（1.2 秒に 1 回まで）</td></tr>
+                    <tr><td>join / leave / system</td><td>server → client: 入退室とお知らせ</td></tr>
+                    <tr><td>ping / pong</td><td>接続の確認</td></tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section id="server-mod">
+            <h2>サーバー Mod</h2>
+            <p>exe（または <code>server/index.js</code>）と同じ場所の <code>mods/</code> に置く。参加者のゲームに入れる必要はない。</p>
+            <pre>module.exports = function(server){
+    server.on("join", ({ player }) => {
+        server.system(player.name + " joined.");
+    });
+
+    server.on("chat", ({ player, text }) => {
+        if(text === "!help") return false;   // 送らない
+        return { text: player.name + ": " + text };
+    });
+};</pre>
+            <h3>サーバー Mod の API</h3>
+            <table>
+                <tbody>
+                    <tr><td>server.on(event, fn)</td><td>join / leave / chat / state / tick / shutdown</td></tr>
+                    <tr><td>server.players() / player(id)</td><td>参加者の一覧と 1 人</td></tr>
+                    <tr><td>server.system(text)</td><td>全員へのお知らせ</td></tr>
+                    <tr><td>server.broadcast(obj)</td><td>独自メッセージ</td></tr>
+                    <tr><td>server.setMotd(text)</td><td>MOTD を変えて保存</td></tr>
+                    <tr><td>server.kick(id, reason)</td><td>切断する</td></tr>
+                    <tr><td>server.config / saveConfig()</td><td>サーバー Mod の設定</td></tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section id="checks">
+            <h2>サーバーが見るもの</h2>
+            <p>サーバーは受け取った値を全部検査する。</p>
+            <ul>
+                <li>1 通の大きさ、JSON の形</li>
+                <li>名前とチャットの長さ、制御文字</li>
+                <li>チャットの間隔、位置の送信頻度</li>
+                <li>無通信の時間</li>
+                <li>参加人数の上限</li>
+            </ul>
+            <p>サーバーの画面には、人数・稼働時間・読み込んだ Mod が出る。</p>
+        </section>
+    </div>
+</main>
+
+<footer>
+    <div>忘却森 Wiki — サーバーの作り方</div>
+</footer>
+
+</body>
+</html>

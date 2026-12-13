@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>忘却森 Wiki</title>
+<link rel="stylesheet" href="wiki.css">
+</head>
+<body>
+
+<header>
+    <div class="brand">忘却森 <span>WIKI</span></div>
+    <nav>
+        <a href="index.html" aria-current="page">ホーム</a>
+        <a href="game.html">ゲーム仕様</a>
+        <a href="mod.html">Modの作り方</a>
+        <a href="api.html">API一覧</a>
+        <a href="server.html">サーバーの作り方</a>
+    </nav>
+</header>
+
+<main>
+    <div class="wiki-hero">
+        <h1>忘却森 <span>WIKI</span></h1>
+        <p>暗い森に迷い込む。5つの鍵と3つの日記を集めて、森から出る。</p>
+        <div class="hero-links">
+            <a class="primary" href="game.html">ゲーム仕様を見る</a>
+            <a href="mod.html">Modを作る</a>
+            <a href="api.html">API一覧</a>
+            <a href="server.html">サーバーを立てる</a>
+        </div>
+    </div>
+
+    <section class="block">
+        <div class="block-head">
+            <h2>ゲームの概要</h2>
+        </div>
+        <p style="color:#9fb6a6;font-size:13.5px;max-width:720px;">
+            一人称のホラーゲーム。森を歩いて鍵と日記を探し、全部そろったら出口から脱出する。
+            森の中を何かが徘徊していて、近づかれると追われる。懐中電灯を消すと見つかりにくいが、足元も見えない。
+        </p>
+        <div class="facts">
+            <div class="fact"><b>目的</b><span>鍵 5 + 日記 3</span></div>
+            <div class="fact"><b>視点</b><span>一人称</span></div>
+            <div class="fact"><b>セーブ</b><span>3スロット + オート</span></div>
+            <div class="fact"><b>配布形式</b><span>Windows 実行ファイル</span></div>
+        </div>
+    </section>
+
+    <section class="block">
+        <div class="block-head">
+            <h2>Wiki のページ</h2>
+        </div>
+        <div class="link-grid">
+            <a class="link-card" href="game.html">
+                <h3>ゲーム仕様</h3>
+                <p>世界の広さ、目的、操作、敌、セーブ、設定、実績、ファイルの場所。</p>
+                <span class="more">開く →</span>
+            </a>
+            <a class="link-card" href="mod.html">
+                <h3>Modの作り方</h3>
+                <p>mod.json、エントリ、読み込みの順番、権限、.fm での配布。</p>
+                <span class="more">開く →</span>
+            </a>
+            <a class="link-card" href="api.html">
+                <h3>API一覧</h3>
+                <p>ForgetAPI 2.5.0 の全モジュール。UI、ファイル、通信、ゲーム、入力、保存。</p>
+                <span class="more">開く →</span>
+            </a>
+            <a class="link-card" href="server.html">
+                <h3>サーバーの作り方</h3>
+                <p>exe の起動、初回だけ作られる設定ファイル、公開、参加のしかた、プロトコル。</p>
+                <span class="more">開く →</span>
+            </a>
+        </div>
+    </section>
+
+    <section class="block">
+        <div class="block-head">
+            <h2>配布版と Mod</h2>
+        </div>
+        <p style="color:#9fb6a6;font-size:13.5px;max-width:720px;">
+            配布するときは Mod を同梱しない。<code style="font-family:'JetBrains Mono',monospace;font-size:11.5px;color:#c7e3d2;">mods/mod.txt</code> を
+            <code style="font-family:'JetBrains Mono',monospace;font-size:11.5px;color:#c7e3d2;">enable=false</code> にしておくと、Mod は読み込まれない。
+            遊ぶ人が自分で <code style="font-family:'JetBrains Mono',monospace;font-size:11.5px;color:#c7e3d2;">enable=true</code> に変えれば有効になる。
+        </p>
+        <div class="steps">
+            <div class="step"><b>Mod を配る</b> — フォルダ、または ZIP を <code>.fm</code> にした 1 ファイルで渡す。</div>
+            <div class="step"><b>入れてもらう</b> — <code>mods/</code> に置いて <code>mod.txt</code> を <code>enable=true</code> にする。</div>
+            <div class="step"><b>確認する</b> — タイトル画面の「Mod」で読み込み状態を見る。</div>
+        </div>
+    </section>
+
+    <section class="block">
+        <div class="block-head">
+            <h2>マルチプレイ</h2>
+        </div>
+        <p style="color:#9fb6a6;font-size:13.5px;max-width:720px;">
+            サーバーを立てると、ほかの人の姿が森に見える。チャットもできる。
+            参加はタイトル画面の「マルチプレイ」ボタンから。サーバーのアドレスを
+            <code style="font-family:'JetBrains Mono',monospace;font-size:11.5px;color:#c7e3d2;">IP:ポート</code> か
+            <code style="font-family:'JetBrains Mono',monospace;font-size:11.5px;color:#c7e3d2;">ドメイン:ポート</code> で入れる。
+            一度つないだサーバーは一覧に残るので、次からは選ぶだけで入れる。
+        </p>
+    </section>
+</main>
+
+<footer>
+    <div>忘却森 Wiki — ゲーム仕様 / Mod / API / サーバー</div>
+    <div>ForgetAPI 2.5.0 — Electron 37 / Three.js</div>
+</footer>
+
+</body>
+</html>

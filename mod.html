@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Modの作り方 - 忘却森 Wiki</title>
+<link rel="stylesheet" href="wiki.css">
+</head>
+<body>
+
+<header>
+    <div class="brand">忘却森 <span>WIKI</span></div>
+    <nav>
+        <a href="index.html">ホーム</a>
+        <a href="game.html">ゲーム仕様</a>
+        <a href="mod.html" aria-current="page">Modの作り方</a>
+        <a href="api.html">API一覧</a>
+        <a href="server.html">サーバーの作り方</a>
+    </nav>
+</header>
+
+<main class="docpage">
+    <div class="page-head">
+        <h1>Modの作り方</h1>
+    </div>
+
+    <div class="doc">
+        <section id="layout">
+            <h2>フォルダ構成</h2>
+            <pre>mods/my-mod/
+  mod.json
+  index.js</pre>
+            <p><code>mod.json</code> と、そこに書いた <code>main</code> のファイルが要る。画像や音を一緒に置いてもよい。</p>
+        </section>
+
+        <section id="manifest">
+            <h2>mod.json</h2>
+            <pre>{
+  "name": "my-mod",
+  "version": "1.0.0",
+  "author": "your name",
+  "description": "what it does",
+  "api": "2.5.0",
+  "main": "index.js",
+  "permissions": ["net:any"]
+}</pre>
+            <table>
+                <tbody>
+                    <tr><td>name</td><td>Mod の名前。フォルダ名と揃える。保存領域のキーにもなる</td></tr>
+                    <tr><td>version</td><td>Mod の版</td></tr>
+                    <tr><td>api</td><td>使う ForgetAPI の版。メジャーが違うと読み込まれない</td></tr>
+                    <tr><td>main</td><td>エントリのファイル</td></tr>
+                    <tr><td>permissions</td><td>危険な機能の宣言。書いていない危険権限は使えない</td></tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section id="entry">
+            <h2>エントリ</h2>
+            <p>CommonJS でも ES モジュールの default でもよい。引数は 1 つだけ。</p>
+            <pre>module.exports = function(api){
+    api.command.add("hello", () => {
+        api.ui.notification("hello");
+    });
+};</pre>
+            <p>非同期の初期化をしたいときは、関数を <code>async</code> にしてもよい。ただしエラーは自分で捕まえる。</p>
+        </section>
+
+        <section id="load">
+            <h2>読み込みの順番</h2>
+            <table>
+                <tbody>
+                    <tr><td>1</td><td><code>mods/mod.txt</code> の <code>enable=true</code> を確認する</td></tr>
+                    <tr><td>2</td><td><code>mods/*.fm</code>（ZIP）を <code>mods/.extracted</code> に展開する</td></tr>
+                    <tr><td>3</td><td>各 <code>mod.json</code> を読む。API のメジャーが違えば読み込まない</td></tr>
+                    <tr><td>4</td><td><code>permissions</code> を宣言してから <code>runAs</code> でエントリを実行する</td></tr>
+                    <tr><td>5</td><td><code>registerMod</code> で登録し、Mod 一覧に出す</td></tr>
+                </tbody>
+            </table>
+            <p><code>enable=false</code> のときは、置いてあっても何も読み込まれない。</p>
+        </section>
+
+        <section id="distribute">
+            <h2>配る</h2>
+            <p>配り方は 2 つ。</p>
+            <h3>フォルダで渡す</h3>
+            <p>Mod のフォルダをそのまま渡し、相手の <code>mods/</code> に入れてもらう。</p>
+            <h3>.fm（1 ファイル）で渡す</h3>
+            <p>フォルダの中身を ZIP にして、拡張子を <code>.fm</code> に変える。ZIP の直下に <code>mod.json</code> が来るようにする（フォルダごと包まない）。</p>
+            <pre>my-mod/mod.json      ← ZIP の中はこの形
+my-mod/index.js</pre>
+            <p>ゲームは起動時に <code>mods/.extracted/&lt;名前&gt;/</code> へ展開して読み込む。同名のフォルダと <code>.fm</code> が両方あると、先に見つかった方だけが使われる。</p>
+            <h3>有効にする</h3>
+            <p>入れただけでは動かない。<code>mods/mod.txt</code> を <code>enable=true</code> にする。</p>
+            <pre>enable=true</pre>
+            <div class="note">ゲーム本体を配るときは <code>enable=false</code> にしておく。Mod を同梱しないなら、<code>mods/</code> の中身も消してよい。</div>
+        </section>
+
+        <section id="permissions">
+            <h2>権限（Capability）</h2>
+            <p>Mod が使える機能は <code>mod.json</code> の <code>permissions</code> で決まる。書いていない危険権限は使えない。基本権限は宣言不要。</p>
+            <h3>基本権限（宣言不要）</h3>
+            <table>
+                <tbody>
+                    <tr><td>storage</td><td>Mod ごとの保存領域</td></tr>
+                    <tr><td>settings</td><td>設定スキーマ</td></tr>
+                    <tr><td>command / keybind</td><td>コマンドとキー割り当て</td></tr>
+                    <tr><td>dialogue / quest / loot</td><td>会話・クエスト・ルート</td></tr>
+                    <tr><td>trigger / screen / inventory</td><td>領域・画面スロット・所持品</td></tr>
+                    <tr><td>entity / achievement</td><td>エンティティ・実績</td></tr>
+                    <tr><td>rng / text / time / frame</td><td>乱数・文字列・時間・フレーム</td></tr>
+                    <tr><td>tween / state / bus</td><td>補間・状態機械・イベントバス</td></tr>
+                    <tr><td>fs:sandbox</td><td>ゲームフォルダ内の読み書き</td></tr>
+                    <tr><td>net:https</td><td>HTTPS の取得</td></tr>
+                    <tr><td>debug</td><td>デバッグ出力</td></tr>
+                </tbody>
+            </table>
+            <h3>危険権限（宣言が必要）</h3>
+            <table>
+                <tbody>
+                    <tr><td>clipboard</td><td>クリップボードへ書き込む</td></tr>
+                    <tr><td>clipboard:read</td><td>クリップボードを読む</td></tr>
+                    <tr><td>display</td><td>全画面の切り替え</td></tr>
+                    <tr><td>dom:raw-html</td><td>HTML をそのまま流し込む</td></tr>
+                    <tr><td>net:http</td><td>HTTP（暗号化なし）の取得</td></tr>
+                    <tr><td>net:any</td><td>任意ホストへの通信。ws:// もここ</td></tr>
+                    <tr><td>fs:mod</td><td><code>mods/&lt;自分&gt;/</code> への書き込み</td></tr>
+                    <tr><td>fs:shared</td><td><code>shared/</code> への読み書き</td></tr>
+                    <tr><td>storage:unlimited</td><td>保存量の上限を外す</td></tr>
+                </tbody>
+            </table>
+            <h3>確認する</h3>
+            <pre>api.security.has("net:any")            // 今の Mod が持つか
+api.security.require("fs:mod")       // 無ければ監査ログに拒否を残して false
+api.security.permissionsOf("my-mod") // 宣言済みの一覧</pre>
+            <div class="note">権限は「この機能を使ってよい」という宣言であって、悪意あるコードを完全に止める仕組みではない。Mod はゲームと同じ JS 空間で動く。信頼できる Mod だけを入れる。</div>
+        </section>
+
+        <section id="types">
+            <h2>型を使う</h2>
+            <p><code>tsconfig.json</code> の <code>typeRoots</code> から <code>api/forget-api.d.ts</code> を参照する。</p>
+            <pre>{
+  "compilerOptions": {
+    "target": "ES2020",
+    "module": "CommonJS",
+    "strict": true,
+    "typeRoots": ["../../api"]
+  },
+  "include": ["src"]
+}</pre>
+        </section>
+
+        <section id="debug">
+            <h2>動かないとき</h2>
+            <ul>
+                <li><code>mods/mod.txt</code> が <code>enable=true</code> か。</li>
+                <li><code>mod.json</code> の <code>main</code> のファイル名が合っているか。</li>
+                <li><code>api</code> のメジャー版がゲームと合っているか（今は 2.5.0）。</li>
+                <li>タイトル画面の「Mod」に名前が出ているか。</li>
+                <li>エラーはゲームのコンソールに出る。<code>api.logger.error</code> でも出せる。</li>
+            </ul>
+        </section>
+    </div>
+</main>
+
+<footer>
+    <div>忘却森 Wiki — Modの作り方</div>
+</footer>
+
+</body>
+</html>
