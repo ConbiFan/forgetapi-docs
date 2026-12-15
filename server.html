@@ -27,12 +27,18 @@
     <div class="doc">
         <section id="start">
             <h2>起動</h2>
-            <p>exe を実行する。Node.js は要らない。ソースから動かすこともできる。</p>
+            <p>Windows版は exe を、Linux版は拡張子なしの実行ファイルを動かす。Node.js は要らない。ソースから動かすこともできる。</p>
             <pre>ForgetForestServer.exe
+
+# Linux版
+chmod +x ForgetForestServer
+./ForgetForestServer
 
 # ソースから
 node server/index.js --port 25210</pre>
             <p>起動すると、待ち受けのアドレスとポートが出る。止めるときは Ctrl+C。</p>
+            <p>サーバーは Linux で動かせる。Windows版ゲームから参加できるよ。ただ、Linux版サーバーの実行ファイルは Windows で動かない。Windows でサーバーを動かすときは Windows版サーバーを使うよ。</p>
+            <div class="note">Linux で 1024 未満のポートを使うときは管理者権限が要るよ。1024 以上のポートを使うか、管理者で起動してね。</div>
         </section>
 
         <section id="first-run">
