@@ -25,6 +25,34 @@
         <div class="page-head">
             <h1>API一覧</h1>
         </div>
+        <section id="quick">
+            <h2>よく使うAPI早見表</h2>
+            <p>用途から探す入口。一覧の並びは変えていない。詳しくは下の一覧で各APIの節を見る。</p>
+            <table>
+                <tbody>
+                    <tr><td>画面に文字を出す</td><td><code>api.ui.notification(msg, type)</code> / <code>api.ui.notificationKey(key)</code></td><td><a href="#ui">api.ui</a></td></tr>
+                    <tr><td>メニューを足す</td><td><code>api.ui.addMenu</code> / <code>api.ui.addButton</code> / <code>api.ui.showMenu</code></td><td><a href="#ui">api.ui</a></td></tr>
+                    <tr><td>コマンドを足す</td><td><code>api.command.add(name, fn)</code></td><td><a href="#command">api.command</a></td></tr>
+                    <tr><td>キー割り当て</td><td><code>api.keybind</code></td><td><a href="#keybind">api.keybind</a></td></tr>
+                    <tr><td>イベントを受ける</td><td><code>api.event.on(name, fn)</code></td><td><a href="#event">api.event</a></td></tr>
+                    <tr><td>データを保存する</td><td><code>api.storage.set/get</code>（自分のMod名で保存）</td><td><a href="#storage">api.storage</a></td></tr>
+                    <tr><td>設定を足す</td><td><code>api.settings.define</code></td><td><a href="#settings">api.settings</a></td></tr>
+                    <tr><td>言語を足す・変える</td><td><code>api.lang.addLocales</code> / <code>api.lang.setLanguage</code> / <code>api.lang.t</code></td><td><a href="#lang">api.lang</a></td></tr>
+                    <tr><td>音を鳴らす</td><td><code>api.sound.play(id)</code>（内蔵音 <code>sfx.*</code> か登録したファイル音）</td><td><a href="#sound">api.sound</a></td></tr>
+                    <tr><td>プレイヤーを見る・変える</td><td><code>api.player</code></td><td><a href="#player">api.player</a></td></tr>
+                    <tr><td>所持品</td><td><code>api.inventory</code> / <code>api.item</code></td><td><a href="#inventory">api.inventory</a> / <a href="#item">api.item</a></td></tr>
+                    <tr><td>敵や実体を置く</td><td><code>api.entity</code></td><td><a href="#entity">api.entity</a></td></tr>
+                    <tr><td>ステージを足す</td><td><code>api.stage</code></td><td><a href="#stage">api.stage</a></td></tr>
+                    <tr><td>クエスト・会話</td><td><code>api.quest</code> / <code>api.dialogue</code></td><td><a href="#quest">api.quest</a> / <a href="#dialogue">api.dialogue</a></td></tr>
+                    <tr><td>実績</td><td><code>api.achievement</code></td><td><a href="#achievement">api.achievement</a></td></tr>
+                    <tr><td>時間・タイマー</td><td><code>api.time</code> / <code>api.timer</code> / <code>api.scheduler</code></td><td><a href="#time">api.time</a></td></tr>
+                    <tr><td>ログを出す</td><td><code>api.logger.info/warn/error</code></td><td><a href="#logger">api.logger</a></td></tr>
+                    <tr><td>権限を見る</td><td><code>api.security.has</code> / <code>api.security.require</code></td><td><a href="#security">api.security</a></td></tr>
+                    <tr><td>通信する</td><td><code>api.network.request/get/post</code>（要 <code>net:any</code> 等の権限宣言）</td><td><a href="#network">api.network</a></td></tr>
+                </tbody>
+            </table>
+            <p>サンプル: <code>mods/samples/minimal-sample</code>（JS）と <code>mods/samples/typescript-sample</code>（TypeScript、<code>npm run build</code> で <code>index.js</code> を作る）。</p>
+        </section>
         <div id="doc"></div>
     </main>
 </div>

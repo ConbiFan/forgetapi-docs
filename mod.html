@@ -25,6 +25,25 @@
     </div>
 
     <div class="doc">
+        <section id="samples">
+            <h2>サンプルから始める</h2>
+            <p>動く最小サンプルが付いている。コピーしてフォルダ名と <code>mod.json</code> の <code>name</code> を変えれば土台になる。</p>
+            <table>
+                <tbody>
+                    <tr><td><code>mods/samples/minimal-sample</code></td><td>JS の最小サンプル。<code>/hello</code> コマンドを1つ足すだけ</td></tr>
+                    <tr><td><code>mods/samples/typescript-sample</code></td><td>TypeScript のサンプル。フォルダで <code>npm install</code> して <code>npm run build</code> すると <code>index.js</code> が作られる</td></tr>
+                </tbody>
+            </table>
+            <h3>有効にする手順</h3>
+            <ol>
+                <li>サンプルフォルダを <code>mods/</code> 直下へコピーする（例: <code>mods/my-mod/</code>）。</li>
+                <li><code>mod.json</code> の <code>name</code> をフォルダ名に合わせる。</li>
+                <li><code>mods/mod.txt</code> を <code>enable=true</code> にする。</li>
+                <li>ゲームを起動して、タイトル画面の「Mod」に名前が出るか確かめる。</li>
+            </ol>
+            <p>TypeScript のサンプルは最初から型チェック込みでビルドできる。<code>src/index.ts</code> の <code>import type</code> のパスは、このフォルダの階層に合わせてある。自分のフォルダへ移すときは、相対パスと <code>tsconfig.json</code> の <code>paths</code> を階層に合わせて直すこと。</p>
+        </section>
+
         <section id="layout">
             <h2>フォルダ構成</h2>
             <pre>mods/my-mod/
@@ -157,7 +176,7 @@ api.security.permissionsOf("my-mod") // 宣言済みの一覧</pre>
                 <li><code>mod.json</code> の <code>main</code> のファイル名が合っているか。</li>
                 <li><code>api</code> のメジャー版がゲームと合っているか（今は 2.5.0）。</li>
                 <li>タイトル画面の「Mod」に名前が出ているか。</li>
-                <li>エラーはゲームのコンソールに出る。<code>api.logger.error</code> でも出せる。</li>
+                <li>読み込みで落ちた Mod は起動直後に画面へ理由が出る（Mod「名前」の読み込みに失敗しました: 理由）。タイトル画面の「Mod」一覧にも「読み込み失敗: 理由」と出る。詳しくはゲームのコンソールも見る。<code>api.logger.error</code> でも出せる。</li>
             </ul>
         </section>
     </div>

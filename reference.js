@@ -261,7 +261,7 @@ const REFERENCE = [
     {
         "id": "stage",
         "title": "api.stage",
-        "intro": "ステージを定義側で作れる。鍵・日記・出口の位置、飾りのモデル、鍵と日記のモデル、地面の高さを全部指定できる。",
+        "intro": "ステージを定義側で作れる。鍵・日記・出口の位置、飾りのモデル、鍵と日記のモデル、地面の高さを全部指定できる。<code>custom: true</code> を使うと、鍵と日記の枠に縛られず、任意の拾える物・地形・目的・HUD・達成条件・毎フレーム処理まで自分で決められる。",
         "blocks": [
             {
                 "h": "ステージの定義",
@@ -281,6 +281,10 @@ const REFERENCE = [
                     [
                         "current() / currentStage()",
                         "今のステージIDと定義"
+                    ],
+                    [
+                        "state(id?)",
+                        "実行中のカスタムステージの状態（プレイヤー位置、拾った数、経過時間、達成したか）"
                     ],
                     [
                         "enter(id) / load(id) / goto(id)",
@@ -332,12 +336,12 @@ const REFERENCE = [
                         "日記を置く場所。text があれば読める文になる"
                     ],
                     [
-                        "exit {x,y?,z}",
-                        "出口の位置"
+                        "exit {x,y?,z,radius?} / exit: false",
+                        "出口の位置と近づく距離（既定 3）。false なら出口を置かない"
                     ],
                     [
-                        "decor [{file|model|id,x,y?,z,rotationY?,rotation?,scale?,color?}]",
-                        "飾り。file はパス、model / id は登録したモデルID"
+                        "decor [{file|model|id,shape,x,y?,z,...}]",
+                        "飾り。file はパス、model / id は登録したモデルID。モデルが無いときは shape（box/sphere/cylinder/cone/plane/torus）、width/height/depth/radius/size、color、emissive、opacity で図形を置ける。light: {color,intensity,distance,x?,y?,z?} で光も置ける"
                     ],
                     [
                         "keyModel / diaryModel",
@@ -362,13 +366,52 @@ const REFERENCE = [
                 ]
             },
             {
+                "h": "完全カスタム（custom: true）",
+                "intro": "custom を付けると、既定の鍵・日記・出口ルールを止めて、自分でステージのルールを書ける。出口は exit を書いたときだけ置かれ、達成には completeWhen が true になるか、api.stage.complete(id) を呼ぶ。",
+                "rows": [
+                    [
+                        "custom",
+                        "true でカスタムモード。requiredKeys / requiredDiaries の既定は 0"
+                    ],
+                    [
+                        "pickups [{id?,x,y?,z,model?|file?,shape?,size?,color?,radius?,hidden?,keep?,sound?,label?,text?,onPickup?}]",
+                        "任意の拾える物。鍵・日記とは別枠で、見た目・拾う距離・拾ったときの処理を決められる。拾うと stagePickup イベントも出る"
+                    ],
+                    [
+                        "heightAt(x, z) / groundColor",
+                        "地面の高さ関数と地面の色。地形ごと変えられる"
+                    ],
+                    [
+                        "forest / enemy",
+                        "false で既定の森（木・岩・壁）を隠す / false で敵を出さない"
+                    ],
+                    [
+                        "objective / hud",
+                        "目的と HUD の文。文字列か (state) => string。hud: false か未指定で HUD を隠す"
+                    ],
+                    [
+                        "completeWhen(state)",
+                        "毎フレーム評価する達成条件。true になったら完了扱いになり、onComplete と stageComplete が走る"
+                    ],
+                    [
+                        "onUpdate(api, stage, dt, state) / onPickup(api, stage, pickup, state) / onComplete(api, stage, state)",
+                        "毎フレーム処理・拾ったとき・達成したときの処理。state は state(id?) で取得できるものと同じ"
+                    ]
+                ]
+            },
+            {
                 "h": "<code>.glb</code> モデル (tex付き)",
-                "intro": "読み込みは正規の <code>THREE.GLTFLoader</code>（three@0.128.0 同梱）で行う。テクスチャ・法線・UV付きの GLB と GLTF を読める。ファイル名を直接指定するか、先にモデルへ登録してIDで指定する。同じモデルを複数置くときは自動で複製される。",
-                "code": "api.model.add({ id: \"my-cube\", file: \"mods/my-mod/cube-tex.glb\" });\napi.resource.model(\"cube-file\", \"mods/my-mod/cube-tex.glb\");\n\napi.stage.add({\n    id: \"my-stage\", name: \"自作ステージ\", order: 2,\n    requiredKeys: 1, requiredDiaries: 0,\n    keys: [{ x: 6, z: 3 }],\n    diaries: [{ x: -3, z: 4, text: \"ここに手がかり\" }],\n    exit: { x: 14, z: -6 }, spawn: { x: 0, z: 0 },\n    keyModel: \"my-cube\",\n    decor: [\n        { file: \"my-cube\", x: -6, z: -4, scale: 2 },\n        { file: \"mods/my-mod/cube-tex.glb\", x: 8, z: 8 }\n    ]\n});"
+                "intro": "読み込みは正規の <code>THREE.GLTFLoader</code>（three@0.128.0 同梱）で行う。テクスチャ・法線・UV付きの GLB と GLTF を読める。ファイル名を直接指定するか、先にモデルへ登録してIDで指定する。同じモデルを複数置くときは自動で複製される。鍵・日記・飾りだけでなく、pickups（任意の拾い物）にも model / file で GLB を指定できる。",
+                "code": "api.model.add({ id: \"my-cube\", file: \"mods/my-mod/cube-tex.glb\" });\napi.resource.model(\"cube-file\", \"mods/my-mod/cube-tex.glb\");\n\napi.stage.add({\n    id: \"my-stage\", name: \"自作ステージ\", order: 2,\n    requiredKeys: 1, requiredDiaries: 0,\n    keys: [{ x: 6, z: 3 }],\n    diaries: [{ x: -3, z: 4, text: \"ここに手がかり\" }],\n    exit: { x: 14, z: -6 }, spawn: { x: 0, z: 0 },\n    keyModel: \"my-cube\",\n    decor: [\n        { file: \"my-cube\", x: -6, z: -4, scale: 2 },\n        { file: \"mods/my-mod/cube-tex.glb\", x: 8, z: 8 }\n    ],\n    pickups: [\n        { id: \"gem\", model: \"my-cube\", x: 2, z: 2, scale: 1.5 }\n    ]\n});"
             },
             {
                 "h": "今のステージに入る",
                 "code": "api.stage.enter(\"my-stage\");\napi.command.add(\"mystage\", () => api.stage.enter(\"my-stage\"));"
+            },
+            {
+                "h": "例: 完全カスタムステージ",
+                "intro": "鍵も日記も使わず、光る玉を 3 個拾い、独自の地形と図形の建物を置き、3 個集めたら達成、出口に着いたら次のステージへ進む。",
+                "code": "api.stage.add({\n    id: \"my-custom\", name: \"テスト用の部屋\", order: 99,\n    custom: true,\n    spawn: { x: 0, z: 0 },\n    forest: false,\n    enemy: false,\n    heightAt: (x, z) => Math.sin(x * 0.1) * 0.5,\n    groundColor: \"#26303a\",\n    objective: (s) => `光る玉を集めろ（${s.pickupsTaken} / ${s.pickupsTotal}）`,\n    hud: (s) => `玉: ${s.pickupsTaken} / ${s.pickupsTotal}`,\n    exit: { x: 0, z: -12 },\n    decor: [\n        { shape: \"cylinder\", radius: 0.5, height: 4, x: 4, z: 4, color: 0x8888aa, emissive: 0x222244 },\n        { shape: \"box\", width: 2, height: 0.5, depth: 2, x: -4, z: 4, color: 0x554433 },\n        { light: { color: 0xffaa66, intensity: 1.5, distance: 18, y: 3 } }\n    ],\n    pickups: [\n        { id: \"orb1\", x: 3, z: 2, color: 0x66ffff, shape: \"sphere\", size: 0.8, sound: \"sfx.pickupKey\" },\n        { id: \"orb2\", x: -3, z: 2, color: 0x66ffff, shape: \"sphere\", size: 0.8, sound: \"sfx.pickupKey\" },\n        { id: \"orb3\", x: 0, z: -4, color: 0x66ffff, shape: \"sphere\", size: 0.8, sound: \"sfx.pickupKey\" }\n    ],\n    completeWhen: (s) => s.pickupsTaken >= s.pickupsTotal,\n    onComplete: (api, stage, s) => {\n        api.ui.notification(\"すべて集めた。出口へ向かえ\");\n    },\n    onUpdate: (api, stage, dt, s) => {\n        // 毎フレームの処理をここに書ける（時間制限など）\n    }\n});\n\napi.stage.enter(\"my-custom\");"
             }
         ]
     },
@@ -474,11 +517,11 @@ const REFERENCE = [
                 "rows": [
                     [
                         "add(id, file)",
-                        "音源ファイルを登録する。パスはゲーム起点で解決される"
+                        "音源ファイルを登録する。同じ id の内蔵音よりファイル音が優先される。パスはゲーム起点で解決される"
                     ],
                     [
                         "play(id, volume = 1, { loop })",
-                        "再生する。ループ再生は loop: true。失敗したら false を返す"
+                        "再生する。ループ再生は loop: true。失敗したら false を返す。内蔵音はファイル無しで鳴らせる"
                     ],
                     [
                         "pause(id) / resume(id)",
@@ -503,7 +546,60 @@ const REFERENCE = [
                 ]
             },
             {
-                "code": "api.sound.add(\"beep\", \"mods/my-mod/beep.wav\");\napi.sound.play(\"beep\", 0.8);"
+                "h": "内蔵音（Web Audio API）",
+                "rows": [
+                    [
+                        "sfx.pickupKey",
+                        "鍵を拾った音。金属のカチャッという短い音"
+                    ],
+                    [
+                        "sfx.pickupDiary",
+                        "日記を拾った音。紙のこすれ音"
+                    ],
+                    [
+                        "sfx.exitOpen",
+                        "鍵が全部そろって出口が開いた音。低い鐘の2音と金属の軋み"
+                    ],
+                    [
+                        "sfx.clear",
+                        "ステージクリアの音"
+                    ],
+                    [
+                        "sfx.gameOver",
+                        "ゲームオーバーの音。下がる4音"
+                    ],
+                    [
+                        "sfx.flashlight",
+                        "懐中電灯をつけた・消した音"
+                    ],
+                    [
+                        "sfx.uiClick",
+                        "UIクリック音。Modが使ってもよい"
+                    ],
+                    [
+                        "sfx.footstep / sfx.footstepRun",
+                        "歩く・走るときの足音。歩く速さに合わせて自動で鳴る"
+                    ],
+                    [
+                        "sfx.enemyStep",
+                        "敵の足音。敵が近いほど大きく聞こえる"
+                    ],
+                    [
+                        "sfx.enemyAlert",
+                        "敵がこちらに気づいた瞬間の唸り声"
+                    ],
+                    [
+                        "sfx.heartbeat",
+                        "敵が近づいたときの心臓の音。近いほど速く鳴る"
+                    ],
+                    [
+                        "sfx.breathe",
+                        "敵から逃げ切った直後の荒い息"
+                    ]
+                ]
+            },
+            {
+                "code": "api.sound.add(\"beep\", \"mods/my-mod/beep.wav\");\napi.sound.play(\"beep\", 0.8);\napi.sound.play(\"sfx.uiClick\", 0.6);"
             }
         ]
     },

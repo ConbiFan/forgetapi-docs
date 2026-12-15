@@ -31,7 +31,7 @@
             <pre>ForgetForestServer.exe
 
 # ソースから
-node server/index.js --port 25565</pre>
+node server/index.js --port 25210</pre>
             <p>起動すると、待ち受けのアドレスとポートが出る。止めるときは Ctrl+C。</p>
         </section>
 
@@ -41,7 +41,7 @@ node server/index.js --port 25565</pre>
             <pre>server-config.json  （初回に自動で作られる）</pre>
             <table>
                 <tbody>
-                    <tr><td>port</td><td>待ち受けるポート。既定 25565</td></tr>
+                    <tr><td>port</td><td>待ち受けるポート。既定 25210</td></tr>
                     <tr><td>host</td><td>待ち受けるアドレス。既定 0.0.0.0（LAN と外から受ける）</td></tr>
                     <tr><td>maxPlayers</td><td>同時に参加できる人数。既定 32、最大 128</td></tr>
                     <tr><td>motd</td><td>参加した人に出すあいさつ。最大 120 文字</td></tr>
@@ -61,7 +61,7 @@ node server/index.js --port 25565</pre>
             <h2>外に公開する</h2>
             <p>exe はそのまま配ってよい。インストール不要、絶対パス不要、Node.js 不要。動かした人ごとに自分の <code>server-config.json</code> ができる。</p>
             <ul>
-                <li>同じ PC で遊ぶなら <code>127.0.0.1:25565</code>。別の PC から参加するならホストの LAN アドレスを使う。</li>
+                <li>同じ PC で遊ぶなら <code>127.0.0.1:25210</code>。別の PC から参加するならホストの LAN アドレスを使う。</li>
                 <li>インターネットに出すなら、ルーターでポートを開け、公開 IP かドメインを配る。</li>
                 <li>通信は <code>ws://</code>（暗号化なし）。必要なら TLS の中継を前に置いて <code>wss://</code> にする。</li>
             </ul>
@@ -78,11 +78,11 @@ node server/index.js --port 25565</pre>
         <section id="join">
             <h2>参加する</h2>
             <p>ゲーム側は <code>server-client</code> Mod を使う。タイトル画面の「マルチプレイ」を押し、アドレスを入れて「接続する」。つながるとゲームがそのまま始まる。あとから「ゲーム開始」を押す必要はない。</p>
-            <pre>127.0.0.1:25565             同じ PC
-forest.example.com:25565    ドメイン
-127.0.0.1                   ポートを省くと 25565</pre>
+            <pre>127.0.0.1:25210             同じ PC
+forest.example.com:25210    ドメイン
+127.0.0.1                   ポートを省くと 25210</pre>
             <p>一度つないだサーバーは一覧に残る。次からは「接続」を押すだけで入れる。「削除」で一覧から消せる。コマンドでも同じことができる。</p>
-            <pre>/connect 127.0.0.1:25565
+            <pre>/connect 127.0.0.1:25210
 /servers
 /say hello
 /players
