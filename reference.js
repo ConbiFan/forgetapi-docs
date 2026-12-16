@@ -300,7 +300,7 @@ const REFERENCE = [
                     ],
                     [
                         "progress(id?) / setProgress(id, data)",
-                        "鍵・日記の進み具合"
+                        "鍵・日記・拾い物の進み具合（keys / diaries / completed / pickups / keyIndices / diaryIndices）。keyIndices と diaryIndices は拾った鍵・日記の番号（index）"
                     ],
                     [
                         "isComplete(id?) / complete(id?)",
@@ -375,7 +375,7 @@ const REFERENCE = [
                     ],
                     [
                         "pickups [{id?,x,y?,z,model?|file?,shape?,size?,color?,radius?,hidden?,keep?,sound?,label?,text?,onPickup?}]",
-                        "任意の拾える物。鍵・日記とは別枠で、見た目・拾う距離・拾ったときの処理を決められる。拾うと stagePickup イベントも出る"
+                        "任意の拾える物。鍵・日記とは別枠で、見た目・拾う距離・拾ったときの処理を決められる。拾うと stagePickup イベントも出る。拾った id は進捗の pickups に残り、セーブ・ロードや再入場で復活しない"
                     ],
                     [
                         "heightAt(x, z) / groundColor",

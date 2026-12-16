@@ -59,7 +59,13 @@ node server/index.js --port 25210</pre>
             </table>
             <h3>作り直す</h3>
             <p>設定を作り直したいときは <code>--configure</code> を付けて起動する。対話で聞かれるので、そのまま答える。ファイルを消して起動してもよい。</p>
-            <pre>ForgetForestServer.exe --configure</pre>
+            <pre>ForgetForestServer.exe --configure
+
+# Linux版
+./ForgetForestServer --configure
+
+# ソースから
+node server/index.js --configure</pre>
             <div class="note">初回以降は勝手に書き換えない。人が書いた値を守るため。</div>
         </section>
 

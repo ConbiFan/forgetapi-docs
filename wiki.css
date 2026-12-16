@@ -112,6 +112,9 @@ footer{
 
 /* ---- Home ---- */
 .wiki-hero{padding:72px 0 44px;border-bottom:1px solid var(--line);}
+.block{padding:36px 0 8px;}
+.block-head h2{font-weight:400;font-size:22px;letter-spacing:.1em;margin-bottom:12px;}
+.block p{margin-bottom:14px;}
 .wiki-hero h1{font-family:"Times New Roman",serif;font-weight:400;font-size:clamp(32px,5vw,54px);letter-spacing:.14em;line-height:1.2;}
 .wiki-hero h1 span{color:var(--accent);}
 .wiki-hero p{color:var(--muted);max-width:660px;margin-top:16px;font-size:14px;}
