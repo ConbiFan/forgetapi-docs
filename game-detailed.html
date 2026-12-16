@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ゲーム仕様（詳しく版） - 忘却森 Wiki</title>
+<link rel="stylesheet" href="wiki.css">
+</head>
+<body>
+
+<header>
+    <div class="brand">忘却森 <span>WIKI</span></div>
+    <nav>
+        <a href="index.html">ホーム</a>
+        <a href="game.html">ゲーム仕様（通常版）</a>
+        <a href="mod.html">Modの作り方</a>
+        <a href="api.html">API一覧</a>
+        <a href="server.html">サーバーの作り方</a>
+    </nav>
+</header>
+
+<main class="docpage">
+    <div class="page-head">
+        <h1>ゲーム仕様（詳しく版）</h1>
+        <p>内部データまで含む詳しく版。通常版は <a href="game.html">こちら</a>。</p>
+    </div>
+
+    <div class="doc">
+
+        <section id="world">
+            <h2>世界（内部データ）</h2>
+            <table>
+                <tbody>
+                    <tr><td>MAP_SIZE</td><td>200 × 200</td></tr>
+                    <tr><td>BOUNDARY_WARN</td><td>中心から 85 で「これ以上先には進めない...」と警告</td></tr>
+                    <tr><td>BOUNDARY_LIMIT</td><td>中心から 95 で、それ以上は進めない</td></tr>
+                    <tr><td>霧</td><td>FogExp2（濃い霧、遠くは黒く消える）</td></tr>
+                    <tr><td>WALK_SPEED</td><td>歩く速さ（コード参照）</td></tr>
+                    <tr><td>RUN_SPEED</td><td>走る速さ（コード参照）</td></tr>
+                </tbody>
+            </table>
+            <p>木には当たり判定あり。ぶつかると止まる。</p>
+        </section>
+
+        <section id="stage1">
+            <h2>ステージ1 の配置パラメータ</h2>
+            <table>
+                <tbody>
+                    <tr><td>鍵</td><td>5 個。角度 <code>i / 5 * 2π</code>、半径 60〜84。新規ゲームごとにランダム化（森の外周、スポーン点から離す）</td></tr>
+                    <tr><td>日記</td><td>3 個。半径 80</td></tr>
+                    <tr><td>出口</td><td>(85, 85)</td></tr>
+                    <tr><td>面積境界</td><td>±95</td></tr>
+                    <tr><td>敵</td><td>1 体。初期位置 (40, 40)。検知 15（懐中電灯 ON で 30）。追跡 0.055/フレーム vs 走り 0.22/フレーム</td></tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section id="goal">
+            <h2>目的と進行</h2>
+            <ul>
+                <li>鍵 5 つ + 日記 3 つを集める。両方そろったら出口から脱出 → クリア。</li>
+                <li>HUD に「鍵: 0 / 5」「日記: 0 / 3」と目的文。</li>
+                <li>日記を拾うと文章が開く。集めた日記はセーブに残る。</li>
+                <li>両方そろったら出口が開く。クリア画面に集めた数と経過時間。</li>
+                <li>クリア画面の文: 「あなたは森を抜け出した。」</li>
+            </ul>
+        </section>
+
+        <section id="controls">
+            <h2>操作</h2>
+            <table>
+                <tbody>
+                    <tr><td>W A S D</td><td>移動</td></tr>
+                    <tr><td>Shift</td><td>走る</td></tr>
+                    <tr><td>マウス</td><td>視点。クリックでポインタを固定</td></tr>
+                    <tr><td>F</td><td>懐中電灯 ON/OFF</td></tr>
+                    <tr><td>ESC</td><td>ポーズ（ポインタロック無しでも開く）</td></tr>
+                    <tr><td>T または /</td><td>コマンド入力欄</td></tr>
+                    <tr><td>F8</td><td>Mod の画面を初期状態に戻す</td></tr>
+                    <tr><td>M</td><td>マルチプレイの画面（server-client Mod 有効時）</td></tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section id="flashlight">
+            <h2>懐中電灯（内部データ）</h2>
+            <table>
+                <tbody>
+                    <tr><td>flashlightBattery</td><td>0.0〜1.0</td></tr>
+                    <tr><td>ON 時の減り</td><td>-0.00028 / フレーム</td></tr>
+                    <tr><td>OFF 時の回復</td><td>+0.00055 / フレーム</td></tr>
+                    <tr><td>自動 OFF</td><td>0 以下で OFF + <code>sfx.flashlight</code> + 中央メッセージ「電池が切れた。」</td></tr>
+                    <tr><td>点灯不可閾値</td><td>0.15 未満</td></tr>
+                    <tr><td>HUD ラベル</td><td><code>tr("flashlight.on", "懐中電灯 ON")</code> + <code>Math.round(battery * 100)%</code></td></tr>
+                    <tr><td>新規ゲーム</td><td><code>flashlightBattery = 1</code></td></tr>
+                </tbody>
+            </table>
+            <p>関連関数: <code>updateFlashlight()</code>, <code>updateFlashlightBattery()</code>, <code>updateFlashlightLabel()</code>, <code>toggleFlashlight()</code>。</p>
+            <p>懐中電灯 ON で敵の検知半径が 15 → 30 に広がる。</p>
+        </section>
+
+        <section id="enemy">
+            <h2>森の何か（内部データ）</h2>
+            <ul>
+                <li>懐中電灯 ON で遠くから見つかりやすい。OFF で見つかりにくい。</li>
+                <li>一定時間離れると見失うが、しばらく探し回る。</li>
+                <li>走ると見つかりやすい。歩いて距離を取る。</li>
+                <li>追跡開始時に赤フラッシュ + カメラシェイク。</li>
+                <li>恐怖レベル（霧の濃さ）を敵距離に連動。</li>
+                <li>環境イベント: 半々で「遠くで何かが動いた気配」（呼吸音 + 弱い白フラッシュ）のフェイクを混ぜる。</li>
+            </ul>
+            <p>敵モデル: 細長いシルエット + 光る赤い目 + 前に伸びる腕 + 弱い赤色ポイントライト。</p>
+        </section>
+
+        <section id="save">
+            <h2>セーブと設定（内部データ）</h2>
+            <table>
+                <tbody>
+                    <tr><td>saves/save1.json 〜 save3.json</td><td>手動セーブ（3 スロット）</td></tr>
+                    <tr><td>saves/autosave.json</td><td>オートセーブ専用</td></tr>
+                    <tr><td>config/settings.json</td><td>音量とオートセーブと各種設定</td></tr>
+                    <tr><td>config/mods.json</td><td>Mod の有効 / 無効</td></tr>
+                    <tr><td>config/achievements.json</td><td>実績の保存</td></tr>
+                </tbody>
+            </table>
+            <p>鍵・日記・カスタムステージの拾い物（pickups）はセーブに残る。取得済みの物は場に戻らず、もう一度拾えない。</p>
+            <h3>セーブ/ロードの内部処理</h3>
+            <ul>
+                <li>取得済みの鍵・日記の番号（<code>keyIndices</code> / <code>diaryIndices</code>）をステージ進捗（<code>api.stage.progress</code>）に保存。</li>
+                <li>ロード時に取得済みの鍵・日記を最初のフレーム前に消す。</li>
+                <li>拾う処理に取得済み番号の二重取得防止。</li>
+                <li>ステージ再入場（<code>api.stage.enter</code>、共有 GLB 到着時の作り直し）で番号が失われない。</li>
+                <li>古いセーブ（番号なし）は先頭から取得したものとして読む。</li>
+                <li>マルチの共有インベントリ反映では、共有数に合わせて残りの鍵・日記のメッシュを作り直す。</li>
+            </ul>
+            <h3>オートセーブ</h3>
+            <p>鍵や日記を拾ったときなどに自動保存。設定画面で「有効にする」を外すと止まる。設定画面の「オートセーブを削除」でファイルを消せる。手動セーブは消えない。</p>
+            <h3>設定（内部キー）</h3>
+            <table>
+                <tbody>
+                    <tr><td>master</td><td>マスター音量</td></tr>
+                    <tr><td>bgm</td><td>BGM 音量</td></tr>
+                    <tr><td>se</td><td>SE 音量</td></tr>
+                    <tr><td>language</td><td>言語（日本語 / 英語）</td></tr>
+                    <tr><td>autosave</td><td>オートセーブ ON/OFF</td></tr>
+                    <tr><td>playerName</td><td>マルチプレイ用ユーザー名</td></tr>
+                    <tr><td>sensitivity</td><td>マウス感度 1-10（デフォルト 5）</td></tr>
+                    <tr><td>brightness</td><td>明るさ 50-150%（デフォルト 100）。保存時に <code>applyVisualSettings()</code> を呼んで即時反映</td></tr>
+                </tbody>
+            </table>
+            <p>翻訳キー: <code>settings.sensitivity</code>（マウス感度 / Mouse sensitivity）、<code>settings.brightness</code>（明るさ / Brightness）。</p>
+            <p>適用: <code>applySettingsToUI()</code> で UI に反映、<code>applyVisualSettings()</code> でゲーム画面の明るさに反映。</p>
+        </section>
+
+        <section id="achievements">
+            <h2>実績（内部データ）</h2>
+            <table>
+                <tbody>
+                    <tr><td>first_key</td><td>最初の鍵</td></tr>
+                    <tr><td>all_keys</td><td>全ての鍵を集めた</td></tr>
+                    <tr><td>first_diary</td><td>最初の日記</td></tr>
+                    <tr><td>all_diaries</td><td>全ての日記を発見した</td></tr>
+                    <tr><td>clear</td><td>忘却森から脱出</td></tr>
+                </tbody>
+            </table>
+            <p>JSON の <code>name</code> は ID 文字列で保存。表示は <code>ACHIEVEMENTS</code> と翻訳で解決（<code>localizedName || ACHIEVEMENTS[id] || ...</code>）。</p>
+        </section>
+
+        <section id="mods">
+            <h2>Mod</h2>
+            <p>Mod は <code>mods/</code> に置き、<code>mods/mod.txt</code> を <code>enable=true</code> にすると読み込まれる。配布版は <code>enable=false</code>。</p>
+            <ul>
+                <li>フォルダを置く方法と、<code>.fm</code>（ZIP）を 1 つ置く方法がある。</li>
+                <li><code>.fm</code> は起動時に <code>mods/.extracted/&lt;名前&gt;/</code> に展開される。</li>
+                <li>読み込んだ Mod はタイトル画面の「Mod」で確認できる。</li>
+            </ul>
+            <p>作り方は <a href="mod.html">Modの作り方</a>、使える関数は <a href="api.html">API一覧</a>。</p>
+        </section>
+
+        <section id="multiplayer">
+            <h2>マルチプレイ（内部データ）</h2>
+            <p>専用サーバーに参加すると、同じ森にいるほかの人の姿が見える。チャットもできる。参加には <code>server-client</code> Mod が要る。</p>
+            <ul>
+                <li>タイトル画面の「マルチプレイ」ボタンで画面が開く。</li>
+                <li>アドレスを <code>IP:ポート</code> か <code>ドメイン:ポート</code> で書いて「接続する」。</li>
+                <li>一度つないだサーバーは「保存したサーバー」に残る。</li>
+                <li>ゲームを始めたまま接続したときは、走っているゲームをそのまま続ける。</li>
+            </ul>
+            <h3>内部値</h3>
+            <table>
+                <tbody>
+                    <tr><td>既定ポート</td><td>25210</td></tr>
+                    <tr><td>1メッセージ上限</td><td>4096 バイト</td></tr>
+                    <tr><td>全体レート</td><td>1秒 60 件まで</td></tr>
+                    <tr><td>チャット</td><td>1.2秒に1回</td></tr>
+                    <tr><td>状態送信</td><td>20/秒まで</td></tr>
+                    <tr><td>同一IP接続上限</td><td>既定 8（<code>maxConnectionsPerIp</code>）</td></tr>
+                    <tr><td>悪いパケット</td><td>破棄、同じ接続で 5 回で切断</td></tr>
+                </tbody>
+            </table>
+            <p>サーバーの立て方は <a href="server.html">サーバーの作り方</a>。</p>
+        </section>
+
+        <section id="commands">
+            <h2>コマンド</h2>
+            <p>ゲーム中に <span class="kbd">T</span> か <span class="kbd">/</span> を押すと、下に入力欄が出る。</p>
+            <pre>/connect 127.0.0.1:25210
+/say hello
+/mp</pre>
+        </section>
+
+        <section id="files">
+            <h2>ファイルの場所</h2>
+            <pre>忘却森/
+  ForgetForest.exe       ゲーム本体
+  mods/                  Mod 置き場
+    mod.txt              読み込みスイッチ（enable=true / false）
+    *.fm                 展開して読み込む Mod
+  saves/                 セーブデータ
+  config/                設定・Mod 状態・実績
+  resources/             ゲームの中身
+  fonts/                 Noto Sans JP（woff2 100/400/700）</pre>
+        </section>
+
+        <section id="sound">
+            <h2>効果音（内部データ）</h2>
+            <p>音源ファイルは置かない。 <code>game.js</code> の <code>initAudio()</code> が <code>AudioContext</code> で音をその場で作る。</p>
+            <table>
+                <tbody>
+                    <tr><td>id</td><td><code>sfx.pickupKey</code>, <code>sfx.pickupDiary</code>, <code>sfx.exitOpen</code>, <code>sfx.clear</code>, <code>sfx.gameOver</code>, <code>sfx.flashlight</code>, <code>sfx.uiClick</code>, <code>sfx.footstep</code>, <code>sfx.footstepRun</code>, <code>sfx.enemyStep</code>, <code>sfx.enemyAlert</code>, <code>sfx.heartbeat</code>, <code>sfx.breathe</code>（計 13）</td></tr>
+                    <tr><td>音量</td><td>効果音 1.85 倍、BGM 2.6 倍（<code>playSynth()</code> と <code>bgmVolume()</code>）</td></tr>
+                </tbody>
+            </table>
+            <p>Mod からも <code>api.sound.play("sfx.uiClick", 0.6)</code> で鳴らせる。同じ id で <code>api.sound.add(id, file)</code> した Mod 音源があれば、ファイル音が優先。</p>
+        </section>
+
+        <section id="render">
+            <h2>描画（内部データ）</h2>
+            <ul>
+                <li>まずハードウェア描画を試す。ソフトウェア描画指定 / ヘッドレス / <code>--disable-gpu</code> のときだけ最初からソフトウェア描画。</li>
+                <li>SwiftShader に落ちた環境は <code>game.js</code> が実際の描画名を見て低倍率・影なしに切替。AA は常時オフ。</li>
+                <li><code>FORGET_RENDER=software / hardware</code> で強制可能。</li>
+                <li>ウィンドウタイトルは <code>ForgetForest</code>（英語固定）。</li>
+            </ul>
+        </section>
+
+        <section id="shared-glb">
+            <h2>共有 GLB（内部データ）</h2>
+            <ul>
+                <li>1ファイル 8MB まで、同時に 16 個まで、塊 2400 バイトまで、1人あたり 30 塊/秒、共有間隔 3 秒。</li>
+                <li><code>server-config.json</code> で変更可能（<code>sharedAssetsEnabled: false</code> で共有自体を停止）。</li>
+                <li>サーバー側は <code>shared-assets</code> フォルダに保存。サーバーを止めても消えない。</li>
+            </ul>
+        </section>
+
+    </div>
+</main>
+
+<footer>
+    <div>忘却森 Wiki — ゲーム仕様（詳しく版）</div>
+</footer>
+
+</body>
+</html>
